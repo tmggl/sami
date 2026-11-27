@@ -86,6 +86,13 @@ export async function initializeDatabase(pool) {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
+    CREATE TABLE IF NOT EXISTS desktop_series_sms_requests (
+      token_hash TEXT PRIMARY KEY,
+      phone_hash TEXT NOT NULL,
+      ip_hash TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
     CREATE TABLE IF NOT EXISTS notification_jobs (
       id BIGSERIAL PRIMARY KEY,
       registration_id TEXT NOT NULL REFERENCES registrations(id) ON DELETE CASCADE,

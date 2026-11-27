@@ -9,6 +9,7 @@ import { createManagedPool, initializeDatabase, registrationFromRow, audit } fro
 import { migrationControl, installMigrationSignals } from "./migration-control.js";
 import { requireAdmin, requirePrimary, canAccessForm } from "./auth.js";
 import { processNotificationJobs, triggerNotificationWorker } from "./notifications.js";
+import { mountDesktopSeries } from "./desktop-series.js";
 import {
   ValidationError,
   validateFormInput,
@@ -31,7 +32,8 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "https://www.gstatic.com"],
+      scriptSrc: ["'self'", "https://www.gstatic.com", "https://challenges.cloudflare.com"],
+      frameSrc: ["https://challenges.cloudflare.com"],
       connectSrc: ["'self'", "https://identitytoolkit.googleapis.com", "https://securetoken.googleapis.com"],
       imgSrc: ["'self'", "data:"],
       styleSrc: ["'self'", "'unsafe-inline'"],
@@ -61,6 +63,8 @@ const registrationLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: "تم إرسال عدد كبير من الطلبات من هذا الاتصال. انتظر قليلًا ثم حاول مجددًا." }
 });
+
+mountDesktopSeries(app, pool);
 
 app.get("/api/health", async (_req, res, next) => {
   try {
@@ -339,6 +343,7 @@ app.use((error, req, res, _next) => {
     return res.status(error.statusCode).json({ error: error.message, field: error.field, requestId: req.requestId });
   }
   if (error?.type === "entity.parse.failed") return res.status(400).json({ error: "صيغة البيانات غير صحيحة.", requestId: req.requestId });
+  if (error?.type === "entity.too.large") return res.status(413).json({ error: "الطلب أكبر من الحد المسموح.", requestId: req.requestId });
   console.error("request failed", { requestId: req.requestId, method: req.method, path: req.path, error: error?.message });
   res.status(500).json({ error: "تعذر إكمال الطلب الآن. حاول مرة أخرى.", requestId: req.requestId });
 });

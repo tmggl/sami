@@ -30,6 +30,9 @@
 .field-label{color:var(--navy-2)}
 .field-label img{width:auto;height:13px;vertical-align:middle;margin-right:4px}
 .mobile-bottom-nav{display:none}
+.series-settings { max-width: 620px; display: grid; gap: 16px; padding: 20px; }
+.series-settings > button { justify-self: start; }
+.series-settings-status { color: var(--muted); font-size: 13px; }
 
 /* تجربة الإجراءات والطلبات المحسّنة للجوال */
 @media(max-width:800px){

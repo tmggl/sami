@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1830">
   <title>لوحة إدارة النماذج | سامي الزمزمي</title>
   <link rel="stylesheet" href="assets/forms.css?v=20260827-white-blue-2">
-  <link rel="stylesheet" href="assets/admin.css?v=20260911-group-links-1">
+  <link rel="stylesheet" href="assets/admin.css?v=20261127-series">
 </head>
 <body>
   <section class="login-screen" id="loginScreen">
@@ -30,6 +30,7 @@
         <button class="nav-item" data-view="forms"><span>▤</span>النماذج</button>
         <button class="nav-item" data-view="responses"><span>◎</span>الردود <b class="nav-count" id="navResponseCount">0</b></button>
         <button class="nav-item" data-view="messages"><span>✦</span>رسائل واتساب</button>
+        <button class="nav-item hidden" data-view="desktop-series"><span aria-hidden="true">▶</span>سلسلة سطح المكتب</button>
       </nav>
       <div class="sidebar-footer"><a href="form.html?form=in-person" target="_blank">فتح نموذج التسجيل ↗</a><button id="logoutButton">تسجيل الخروج</button></div>
     </aside>
@@ -73,6 +74,15 @@
           <div class="section-heading"><div><h2>رسائل واتساب</h2><p>ثلاثة قوالب مستقلة للحضوري وعن بُعد والأشبال. يظهر لكل مسؤول القالب الذي تسمح به صلاحيته.</p></div></div>
           <div id="messagesList" class="messages-grid"></div><div class="sticky-save"><span id="messageSaveStatus"></span><button class="primary-btn" id="saveMessagesButton">حفظ الرسائل</button></div>
         </section>
+        <section class="admin-view hidden" id="view-desktop-series" aria-labelledby="seriesSettingsTitle">
+          <div class="section-heading"><div><h2 id="seriesSettingsTitle">سطح المكتب</h2><p>إدارة ظهور سلسلة الفيديو والرابط المرسل برسالة نصية.</p></div></div>
+          <form id="seriesSettingsForm" class="admin-card series-settings hidden">
+            <label class="sms-link-toggle"><input id="seriesVisible" type="checkbox"><span><b>إظهار السلسلة في الصفحة الرئيسية</b><small>إخفاؤها يوقف طلبات إرسال الرابط الجديدة.</small></span></label>
+            <label><span class="field-label">رابط السلسلة على SamiLink</span><input id="seriesUrl" class="field" type="url" dir="ltr" maxlength="140" required></label>
+            <button class="primary-btn" id="seriesSaveButton" type="submit">حفظ الإعدادات</button>
+          </form>
+          <p id="seriesSettingsStatus" class="series-settings-status" role="status"></p>
+        </section>
       </div>
     </main>
     <nav class="mobile-bottom-nav" aria-label="التنقل السريع في لوحة الإدارة">
@@ -80,6 +90,7 @@
       <button data-view="forms"><span aria-hidden="true">▤</span><small>النماذج</small></button>
       <button data-view="responses"><span class="mobile-nav-icon" aria-hidden="true">◎</span><small>الطلبات</small><b id="mobileResponseCount">0</b></button>
       <button data-view="messages"><span aria-hidden="true">✦</span><small>الرسائل</small></button>
+      <button class="hidden" data-view="desktop-series"><span aria-hidden="true">▶</span><small>السلسلة</small></button>
     </nav>
   </div>
 
@@ -119,6 +130,6 @@
     </div>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script type="module" src="assets/admin.js?v=20260914-family-registration-1"></script>
+  <script type="module" src="assets/admin.js?v=20261127-series"></script>
 </body>
 </html>

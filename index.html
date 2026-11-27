@@ -8,7 +8,7 @@
   <meta name="description" content="مسارات تدريبية عملية في البرمجة والذكاء الاصطناعي للكبار والأشبال">
   <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts.css?v=20260827-local-cairo-1">
-  <link rel="stylesheet" href="assets/home.css?v=20261004-full-1">
+  <link rel="stylesheet" href="assets/home.css?v=20261127-series">
 </head>
 <body>
   <nav class="home-nav">
@@ -35,6 +35,27 @@
       </div>
     </section>
 
+    <section class="desktop-series" id="desktop-series" aria-labelledby="desktopSeriesTitle" hidden>
+      <div class="desktop-series-card">
+        <div class="desktop-series-intro">
+          <p class="desktop-series-kind"><span aria-hidden="true">▶</span> سلسلة فيديو تعليمية مسجّلة</p>
+          <h2 id="desktopSeriesTitle">سطح المكتب</h2>
+          <p id="desktopSeriesHelp">للوصول إلى السلسلة، أدخل رقم جوالك لتصلك رسالة نصية فيها الرابط.</p>
+        </div>
+        <form id="desktopSeriesForm" class="desktop-series-form" aria-describedby="desktopSeriesHelp">
+          <label for="desktopSeriesPhone">رقم جوالك السعودي</label>
+          <div class="desktop-series-fields">
+            <input class="inline-field" id="desktopSeriesPhone" name="phone" type="tel" dir="ltr"
+              inputmode="numeric" autocomplete="tel-national" placeholder="05XXXXXXXX" pattern="05[0-9]{8}" maxlength="10" required>
+            <button class="inline-submit" id="desktopSeriesSubmit" type="submit" disabled>أرسل الرابط</button>
+          </div>
+          <div id="desktopSeriesChallenge"></div>
+          <a class="desktop-series-privacy" href="privacy.html">سياسة الخصوصية</a>
+        </form>
+        <p class="desktop-series-status" id="desktopSeriesStatus" role="status"></p>
+      </div>
+    </section>
+
     <section class="contact-strip">
       <div class="contact-icon">↗</div>
       <div><small>لديك استفسار؟</small><h2>تحدث معنا مباشرة عبر واتساب</h2></div>
@@ -49,5 +70,6 @@
 
   <footer class="home-footer"><span>© جميع الحقوق محفوظة — سامي الزمزمي</span><span>رقم الاعتماد 119884</span></footer>
   <script type="module" src="assets/home.js?v=20261004-full-1"></script>
+  <script type="module" src="assets/desktop-series.js?v=20261127-series"></script>
 </body>
 </html>

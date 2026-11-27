@@ -44,13 +44,14 @@ let selectedFormId = forms[0].id;
 let whatsappResponse = null;
 let whatsappMode = "invite";
 let isJuniorAdmin = false;
+let canManageSeries = false;
 const messageTemplatesToUpgrade = new Set();
 
 const $ = selector => document.querySelector(selector);
 const loginScreen = $("#loginScreen");
 const adminApp = $("#adminApp");
 const statusLabels = { new: "جديد", contacted: "تمت الدعوة", accepted: "مقبول", declined: "مرفوض" };
-const viewTitles = { overview: "نظرة عامة", forms: "إدارة النماذج", responses: "ردود المتدربين", messages: "رسائل واتساب" };
+const viewTitles = { overview: "نظرة عامة", forms: "إدارة النماذج", responses: "ردود المتدربين", messages: "رسائل واتساب", "desktop-series": "سلسلة سطح المكتب" };
 const legacyJuniorInviteBody = "السلام عليكم {guardian}،\n\nشكرًا لتسجيل الشبل {name} في {form}. هذه دعوة الانضمام إلى مجموعة أولياء الأمور، وستصلكم من خلالها تفاصيل البرنامج والتعليمات والتحديثات:\n\nضع رابط المجموعة هنا\n\nنسعد بانضمامكم معنا.";
 
 $("#todayLabel").textContent = new Intl.DateTimeFormat("ar-SA-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
@@ -81,6 +82,8 @@ onAuthStateChanged(auth, async user => {
   if (!user) {
     loginScreen.classList.remove("hidden");
     adminApp.classList.add("hidden");
+    setSeriesAccess(false);
+    switchView("overview");
     return;
   }
   loginScreen.classList.add("hidden");
@@ -135,6 +138,7 @@ async function adminApi(path, options = {}) {
 async function loadDashboard() {
   try {
     const dashboard = await adminApi("/api/admin/dashboard");
+    setSeriesAccess(dashboard.role === "primary");
     const remoteForms = Array.isArray(dashboard.forms) ? dashboard.forms : [];
     forms = mergeFormsWithDefaults(remoteForms);
     if (isJuniorAdmin) forms = forms.filter(item => item.id === "junior");
@@ -243,6 +247,7 @@ document.addEventListener("click", event => {
 });
 
 function switchView(view) {
+  if (view === "desktop-series" && !canManageSeries) return;
   document.querySelectorAll(".admin-view").forEach(section => section.classList.add("hidden"));
   $(`#view-${view}`)?.classList.remove("hidden");
   document.querySelectorAll("[data-view]").forEach(item => {
@@ -253,9 +258,57 @@ function switchView(view) {
   });
   $("#pageTitle").textContent = viewTitles[view] || "لوحة الإدارة";
   $("#adminSidebar").classList.remove("open");
+  if (view === "desktop-series") loadSeriesSettings();
 }
 
 $("#menuButton").addEventListener("click", () => $("#adminSidebar").classList.toggle("open"));
+
+const seriesSettingsForm = $("#seriesSettingsForm");
+const seriesStatus = $("#seriesSettingsStatus");
+const seriesSaveButton = $("#seriesSaveButton");
+const seriesEndpoint = "/api/admin/desktop-series";
+
+function setSeriesAccess(allowed) {
+  canManageSeries = allowed;
+  document.querySelectorAll('[data-view="desktop-series"]').forEach(button => button.classList.toggle("hidden", !allowed));
+  if (!allowed) seriesSettingsForm.classList.add("hidden");
+}
+
+function renderSeriesSettings(settings, message = "") {
+  $("#seriesVisible").checked = settings.visible;
+  $("#seriesUrl").value = settings.url;
+  seriesSettingsForm.classList.remove("hidden");
+  seriesStatus.textContent = [message, !settings.smsReady && settings.visible ? "يظهر القسم للزوار بعد تفعيل التحقق الأمني وخدمة الرسائل." : ""].filter(Boolean).join(" ");
+}
+
+async function loadSeriesSettings() {
+  seriesSettingsForm.classList.add("hidden");
+  seriesStatus.textContent = "جاري تحميل الإعدادات…";
+  try {
+    const settings = await adminApi(seriesEndpoint);
+    if (canManageSeries) renderSeriesSettings(settings);
+  } catch (error) {
+    if (canManageSeries) seriesStatus.textContent = error.message;
+  }
+}
+
+seriesSettingsForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!canManageSeries || seriesSaveButton.disabled) return;
+  seriesSaveButton.disabled = true;
+  seriesStatus.textContent = "جاري حفظ الإعدادات…";
+  try {
+    const settings = await adminApi(seriesEndpoint, {
+      method: "PUT",
+      body: { visible: $("#seriesVisible").checked, url: $("#seriesUrl").value }
+    });
+    if (canManageSeries) renderSeriesSettings(settings, "تم حفظ الإعدادات.");
+  } catch (error) {
+    if (canManageSeries) seriesStatus.textContent = error.message;
+  } finally {
+    seriesSaveButton.disabled = false;
+  }
+});
 
 function renderOverview() {
   const todayKey = new Date().toLocaleDateString("en-CA");
