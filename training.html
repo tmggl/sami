@@ -179,6 +179,7 @@
     .btn.ghost:hover{background:#edf5ff}
     .price-value{direction:ltr;display:flex;align-items:center;gap:7px;justify-content:flex-start}
     .price-value img{width:auto;height:14px}
+    .pair[hidden]{display:none}
   </style>
 </head>
 <body>
@@ -255,7 +256,8 @@
           <div class="pair"><div class="k">الوقت</div><div class="v">من 5 م حتى 10 م</div></div>
           <div class="pair"><div class="k">المقاعد</div><div class="v">10 فقط</div></div>
           <div class="pair is-date"><div class="k">الموعد</div><div class="v">تقام بتاريخ 1 من كل شهر ميلادي</div></div>
-          <div class="pair"><div class="k">السعر</div><div class="v price-value"><img src="assets/saudi-riyal-symbol.svg" alt="ريال سعودي"><span>2200</span></div></div>
+          <div class="pair" id="remote-previous-price"><div class="k">السعر السابق</div><div class="v price-value"><img src="assets/saudi-riyal-symbol.svg" alt="ريال سعودي"><del>2200</del></div></div>
+          <div class="pair"><div class="k" id="remote-price-label">سعر العرض</div><div class="v price-value"><img src="assets/saudi-riyal-symbol.svg" alt="ريال سعودي"><strong id="remote-current-price">1890</strong></div></div>
         </div>
 
         <div class="cta">
@@ -288,6 +290,21 @@
     }
     tIn.addEventListener('click', ()=>toggle(true));
     tRm.addEventListener('click', ()=>toggle(false));
+
+    // The static layout has a fast fallback, but uses the same live price as registration.
+    fetch('/api/forms/remote', {cache:'no-store', signal:AbortSignal.timeout(3000)})
+      .then(response=>response.ok ? response.json() : null)
+      .then(result=>{
+        const price = Number(result?.item?.price);
+        const previous = Number(result?.item?.oldPrice);
+        if (!Number.isFinite(price) || price < 0) return;
+        const showOffer = price > 0 && previous > price;
+        document.getElementById('remote-current-price').textContent = price;
+        document.getElementById('remote-price-label').textContent = showOffer ? 'سعر العرض' : 'السعر';
+        const oldRow = document.getElementById('remote-previous-price');
+        oldRow.hidden = !showOffer;
+        if (showOffer) oldRow.querySelector('del').textContent = previous;
+      }).catch(()=>{});
 
     [tIn, tRm].forEach(btn=>{
       btn.addEventListener('keydown', (e)=>{

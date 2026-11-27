@@ -1,5 +1,5 @@
 import { applyRegistrationAvailability } from "./registration-availability.js?v=20261004-full-1";
-import { DEFAULT_FORMS, escapeHTML } from "./forms-config.js?v=20260913-riyadh-only-1";
+import { DEFAULT_FORMS, escapeHTML } from "./forms-config.js?v=20261127-remote-offer";
 import { fetchWithTimeout } from "./firestore-rest.js?v=20260911-api-1";
 
 const params = new URLSearchParams(location.search);
@@ -53,7 +53,18 @@ async function refreshFormFromCloud() {
 }
 
 function renderForm() {
-  const details = Array.isArray(activeForm.details) ? activeForm.details : [];
+  const currentPrice = Number(activeForm.price);
+  const previousPrice = Number(activeForm.oldPrice);
+  const hasOffer = currentPrice > 0 && previousPrice > currentPrice;
+  const details = (Array.isArray(activeForm.details) ? activeForm.details : [])
+    .filter(item => item.label !== "السعر السابق")
+    .flatMap(item => {
+      if (item.label !== "السعر" || !hasOffer) return [item];
+      return [
+        { label: "السعر السابق", value: previousPrice + " ريال", previous: true },
+        { label: "سعر العرض", value: currentPrice + " ريال" }
+      ];
+    });
   const deviceRequirement = details.find(item => item.label === "الجهاز المطلوب")?.value || "لابتوب SSD بمعالج i5 أو أعلى";
   const internetRequirement = details.find(item => item.label === "الإنترنت")?.value || "اتصال إنترنت مناسب";
   document.title = `${activeForm.title} | سامي الزمزمي`;
@@ -112,7 +123,9 @@ function renderDetailValue(item) {
   const rawValue = item.label === "السعر" && activeForm.price ? `${activeForm.price} ريال` : String(item.value || "");
   const cost = rawValue.match(/^(\d+(?:\.\d+)?)\s*ريال(?:\s*[—-]\s*)?(.*)$/);
   if (!cost) return escapeHTML(rawValue);
-  return `<span class="detail-cost"><span class="inline-price"><img src="assets/saudi-riyal-symbol.svg" alt="ريال سعودي"><span>${escapeHTML(cost[1])}</span></span>${cost[2] ? `<small>${escapeHTML(cost[2])}</small>` : ""}</span>`;
+  const amount = escapeHTML(cost[1]);
+  const visibleAmount = item.previous ? "<del>" + amount + "</del>" : "<span>" + amount + "</span>";
+  return `<span class="detail-cost"><span class="inline-price"><img src="assets/saudi-riyal-symbol.svg" alt="ريال سعودي">${visibleAmount}</span>${cost[2] ? `<small>${escapeHTML(cost[2])}</small>` : ""}</span>`;
 }
 
 function renderQuestion(question, index, childIndex = null) {

@@ -1,5 +1,5 @@
 import { applyRegistrationAvailability } from "./registration-availability.js?v=20261004-full-1";
-import { DEFAULT_FORMS, escapeHTML } from "./forms-config.js?v=20260913-riyadh-only-1";
+import { DEFAULT_FORMS, escapeHTML } from "./forms-config.js?v=20261127-remote-offer";
 import { fetchWithTimeout } from "./firestore-rest.js?v=20260911-api-1";
 
 const programsGrid = document.getElementById("programsGrid");

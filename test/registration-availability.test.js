@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DEFAULT_FORMS } from "../assets/forms-config.js";
+
+test("remote registration fallback advertises only the approved price and previous price", () => {
+  const form = DEFAULT_FORMS.find(candidate => candidate.id === "remote");
+  assert.equal(form.price, 1890);
+  assert.equal(form.oldPrice, 2200);
+  assert.equal(form.details.find(item => item.label === "السعر").value, "1890 ريال");
+});
 import { applyRegistrationAvailability, FULL_REGISTRATION_MESSAGE } from "../assets/registration-availability.js";
 import { validateRegistrationInput, validateFamilyRegistrationInput } from "../server/validation.js";
 
