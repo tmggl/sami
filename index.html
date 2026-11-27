@@ -8,7 +8,7 @@
   <meta name="description" content="مسارات تدريبية عملية في البرمجة والذكاء الاصطناعي للكبار والأشبال">
   <link rel="preload" href="assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts.css?v=20260827-local-cairo-1">
-  <link rel="stylesheet" href="assets/home.css?v=20261004-full-1">
+  <link rel="stylesheet" href="assets/home.css?v=20261127-program-order">
 </head>
 <body>
   <nav class="home-nav">
@@ -26,13 +26,34 @@
     <section class="home-hero">
       <div class="hero-badge"><span></span> التسجيل متاح للدورة عن بُعد</div>
       <h1>اختر مسارك التدريبي</h1>
-      <p>برامج عملية للكبار والأشبال، تبدأ بالتسجيل ثم نتواصل معك عبر واتساب.</p>
+      <p>سجّل في التدريب المباشر أو تعلّم على راحتك مع كورس سطح المكتب المسجّل.</p>
     </section>
 
     <section class="programs-section" id="programs">
       <div class="programs-grid" id="programsGrid" aria-live="polite">
-        <div class="program-skeleton"></div><div class="program-skeleton"></div><div class="program-skeleton"></div><div class="program-skeleton"></div>
+        <div class="program-skeleton"></div><div class="program-skeleton"></div><div class="program-skeleton"></div><div class="program-skeleton"></div><div class="program-skeleton"></div>
       </div>
+      <template id="recordedProgramCard">
+        <article class="program-card recorded" data-program-card="desktop-project-series">
+          <div class="program-card-summary">
+            <div class="program-visual">
+              <img src="assets/programs/desktop-programs.webp" alt="كورس برامج سطح مكتب" width="1280" height="720" loading="lazy" decoding="async">
+              <span class="program-tag">كورس مسجّل</span>
+              <span class="program-wave" aria-hidden="true"></span>
+            </div>
+            <div class="program-content">
+              <div class="program-heading"><div class="program-icon" aria-hidden="true">▣</div><h3>برامج سطح مكتب</h3></div>
+              <p class="program-description">تعلّم كيف تبني برنامج ويندوز يناسب شغلك بالذكاء الاصطناعي، وطَبّق الخطوات على مشروعك.</p>
+              <ul class="program-features">
+                <li>٦ دروس مسجّلة</li>
+                <li>٥ قوالب مشاريع</li>
+                <li>مقدّمة مجانية</li>
+              </ul>
+              <div class="program-actions"><a class="register-button" href="https://sami-link.com/courses/desktop-project-series/">شاهد تفاصيل الكورس على SamiLink</a></div>
+            </div>
+          </div>
+        </article>
+      </template>
     </section>
 
     <section class="contact-strip">
@@ -48,6 +69,6 @@
   </a>
 
   <footer class="home-footer"><span>© جميع الحقوق محفوظة — سامي الزمزمي</span><span>رقم الاعتماد 119884</span></footer>
-  <script type="module" src="assets/home.js?v=20261127-remote-offer"></script>
+  <script type="module" src="assets/home.js?v=20261127-program-order"></script>
 </body>
 </html>

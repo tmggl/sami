@@ -81,6 +81,12 @@ main { max-width: 1180px; margin: auto; padding: 0 24px; }
 .program-card.is-expanded .program-card-summary { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); }
 .program-card.is-expanded .program-visual { height: auto; min-height: 330px; }
 .program-card.remote { --accent: #315fa8; }
+.program-card.recorded { --accent: #315fa8; }
+.program-card.recorded .program-card-summary { cursor: default; }
+.program-card.recorded .program-visual { background: #081d35; }
+.program-card.recorded .program-visual > img { object-fit: contain; }
+.program-card.recorded .program-actions { grid-template-columns: 1fr; }
+.program-card.recorded .register-button { text-align: center; }
 .program-card.project-track { --accent: #15477f; }
 .program-card.junior { --accent: #1b72c5; }
 .program-visual { position: relative; height: 214px; flex: 0 0 214px; overflow: hidden; background: var(--blue-soft); }

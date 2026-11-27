@@ -179,7 +179,9 @@
     .btn.ghost:hover{background:#edf5ff}
     .price-value{direction:ltr;display:flex;align-items:center;gap:7px;justify-content:flex-start}
     .price-value img{width:auto;height:14px}
-    .pair[hidden]{display:none}
+    .pair[hidden],.grid[hidden]{display:none}
+    .recorded-cover{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:14px}
+    @media(max-width:520px){.tabs{gap:3px;padding:6px}.tabs button{padding:6px;font-size:12px}}
   </style>
 </head>
 <body>
@@ -194,13 +196,14 @@
   <main class="wrap">
 
     <!-- Tabs -->
-    <div class="tabs" role="tablist" aria-label="نوع الورشة">
-      <button id="tab-in" role="tab" aria-pressed="true" aria-selected="true">👨‍🏫 حضوري – الرياض</button>
-      <button id="tab-remote" role="tab" aria-pressed="false" aria-selected="false">💻 عن بُعد</button>
+    <div class="tabs" role="tablist" aria-label="البرامج التدريبية">
+      <button id="tab-remote" type="button" role="tab" aria-controls="remote" aria-pressed="true" aria-selected="true">عن بُعد</button>
+      <button id="tab-recorded" type="button" role="tab" aria-controls="recorded" aria-pressed="false" aria-selected="false" tabindex="-1">سطح المكتب</button>
+      <button id="tab-in" type="button" role="tab" aria-controls="inperson" aria-pressed="false" aria-selected="false" tabindex="-1">حضوري الرياض</button>
     </div>
 
     <!-- حضوري -->
-    <section id="inperson" class="grid" aria-labelledby="tab-in">
+    <section id="inperson" class="grid" role="tabpanel" aria-labelledby="tab-in" hidden>
       <!-- نساء -->
       <article class="card" aria-label="ورشة حضوري فترة النساء">
         <h2 class="title">بايثون والذكاء الاصطناعي – المسار المتكامل لبناء مواقع الويب</h2>
@@ -245,7 +248,7 @@
     </section>
 
     <!-- عن بُعد -->
-    <section id="remote" class="grid" aria-labelledby="tab-remote" hidden>
+    <section id="remote" class="grid" role="tabpanel" aria-labelledby="tab-remote">
       <article class="card" aria-label="ورشة عن بُعد">
         <h2 class="title">بايثون والذكاء الاصطناعي – المسار المتكامل لبناء مواقع الويب</h2>
 
@@ -267,29 +270,36 @@
       </article>
     </section>
 
+    <section id="recorded" class="grid" role="tabpanel" aria-labelledby="tab-recorded" hidden>
+      <article class="card" aria-label="كورس سطح المكتب المسجّل">
+        <img class="recorded-cover" src="assets/programs/desktop-programs.webp" alt="كورس برامج سطح مكتب" width="1280" height="720" loading="lazy">
+        <h2 class="title">برامج سطح مكتب</h2>
+        <p>كورس مسجّل لتعلّم بناء برامج ويندوز بالذكاء الاصطناعي، مع دروس تطبيقية وقوالب مشاريع.</p>
+        <div class="cta">
+          <a class="btn" href="https://sami-link.com/courses/desktop-project-series/">شاهد تفاصيل الكورس على SamiLink</a>
+        </div>
+      </article>
+    </section>
+
   </main>
 
   <footer>© 2025 جميع الحقوق محفوظة | سامي الزمزمي</footer>
 
   <script>
-    const tIn = document.getElementById('tab-in');
-    const tRm = document.getElementById('tab-remote');
-    const sIn = document.getElementById('inperson');
-    const sRm = document.getElementById('remote');
+    const tabs = [...document.querySelectorAll('.tabs [role="tab"]')];
 
-    function toggle(inPerson){
-      const on = Boolean(inPerson);
-      tIn.setAttribute('aria-pressed', on);
-      tIn.setAttribute('aria-selected', on);
-      tRm.setAttribute('aria-pressed', !on);
-      tRm.setAttribute('aria-selected', !on);
-      sIn.hidden = !on; sRm.hidden = on ? true : false;
-      const active = on ? sIn : sRm;
+    function selectTab(selected){
+      for (const tab of tabs) {
+        const active = tab === selected;
+        tab.setAttribute('aria-pressed', active);
+        tab.setAttribute('aria-selected', active);
+        tab.tabIndex = active ? 0 : -1;
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+      }
+      const active = document.getElementById(selected.getAttribute('aria-controls'));
       active.style.animation = "fadeIn .4s ease forwards";
       active.scrollIntoView({behavior:'smooth', block:'start'});
     }
-    tIn.addEventListener('click', ()=>toggle(true));
-    tRm.addEventListener('click', ()=>toggle(false));
 
     // The static layout has a fast fallback, but uses the same live price as registration.
     fetch('/api/forms/remote', {cache:'no-store', signal:AbortSignal.timeout(3000)})
@@ -306,14 +316,16 @@
         if (showOffer) oldRow.querySelector('del').textContent = previous;
       }).catch(()=>{});
 
-    [tIn, tRm].forEach(btn=>{
-      btn.addEventListener('keydown', (e)=>{
-        if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
-          e.preventDefault(); (btn === tIn ? tRm : tIn).focus();
-        }
-        if(e.key === 'Enter' || e.key === ' '){
-          e.preventDefault(); btn.click();
-        }
+    tabs.forEach((tab, index)=>{
+      tab.addEventListener('click', ()=>selectTab(tab));
+      tab.addEventListener('keydown', event=>{
+        const direction = event.key === 'ArrowLeft' ? 1 : event.key === 'ArrowRight' ? -1 : 0;
+        const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs.at(-1)
+          : direction ? tabs[(index + direction + tabs.length) % tabs.length] : null;
+        if (!next) return;
+        event.preventDefault();
+        selectTab(next);
+        next.focus({preventScroll:true});
       });
     });
   </script>

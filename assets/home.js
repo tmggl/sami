@@ -3,8 +3,9 @@ import { DEFAULT_FORMS, escapeHTML } from "./forms-config.js?v=20261127-remote-o
 import { fetchWithTimeout } from "./firestore-rest.js?v=20260911-api-1";
 
 const programsGrid = document.getElementById("programsGrid");
+const recordedProgramCard = document.getElementById("recordedProgramCard");
 const formsEndpoint = "/api/forms";
-const programOrder = ["in-person", "remote", "junior", "in-person-project"];
+const programOrder = ["remote", "in-person", "junior", "in-person-project"];
 let hasUserInteraction = false;
 let displayedPrograms = [];
 
@@ -76,6 +77,11 @@ function mergePrograms(remote) {
 function renderPrograms(programs) {
   displayedPrograms = programs;
   programsGrid.innerHTML = programs.map(renderProgram).join("");
+  // This is a link to the existing SamiLink product, not a registration form.
+  const card = recordedProgramCard.content.cloneNode(true);
+  const remote = programsGrid.querySelector('[data-program-card="remote"]');
+  if (remote) remote.after(card);
+  else programsGrid.prepend(card);
 }
 
 async function loadPrograms() {
