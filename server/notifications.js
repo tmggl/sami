@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import { migrationControl } from "./migration-control.js";
+import { ADMIN_PANEL_URL } from "./panel.js";
 
 const require = createRequire(import.meta.url);
 const {
@@ -29,7 +30,7 @@ function smsConfig() {
     sender: process.env.MSEGAT_SENDER_NAME || "",
     adminPhone: process.env.ADMIN_NOTIFICATION_PHONE || "",
     juniorAdminPhone: process.env.JUNIOR_ADMIN_NOTIFICATION_PHONE || "",
-    adminUrl: process.env.ADMIN_PANEL_URL || "https://www.samialzamzami.com/admin.html"
+    adminUrl: ADMIN_PANEL_URL
   };
 }
 

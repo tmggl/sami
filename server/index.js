@@ -8,6 +8,7 @@ import { rateLimit } from "express-rate-limit";
 import { createManagedPool, initializeDatabase, registrationFromRow, audit } from "./db.js";
 import { migrationControl, installMigrationSignals } from "./migration-control.js";
 import { requireAdmin, requirePrimary, canAccessForm } from "./auth.js";
+import { mountAdminPanel } from "./panel.js";
 import { processNotificationJobs, triggerNotificationWorker } from "./notifications.js";
 import {
   ValidationError,
@@ -322,11 +323,12 @@ app.post("/api/admin/notifications/retry", requirePrimary, async (_req, res, nex
 
 const publicDirectories = ["/assets/", "/images/", "/pdfs/", "/sections/"];
 const publicFiles = new Set([
-  "/index.html", "/admin.html", "/form.html", "/privacy.html", "/training.html",
+  "/index.html", "/form.html", "/privacy.html", "/training.html",
   "/register-online.html", "/register-presence.html", "/learn.html", "/main.html",
   "/header.html", "/footer.html", "/logo.jpg", "/images.jpeg", "/cr.png",
   "/p1.jpg", "/p1.png", "/p2.png", "/p3.png", "/p4.png", "/p5.png", "/saudi-business-center.png"
 ]);
+mountAdminPanel(app, rootDirectory);
 app.get("/", (_req, res) => res.sendFile(path.join(rootDirectory, "index.html")));
 app.use((req, res, next) => {
   if (publicFiles.has(req.path) || publicDirectories.some(prefix => req.path.startsWith(prefix))) return next();

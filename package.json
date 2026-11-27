@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server/index.js",
-    "check": "node --check server/index.js && node --check server/db.js && node --check server/validation.js && node --check server/auth.js && node --check server/notifications.js",
+    "check": "node --check server/index.js && node --check server/db.js && node --check server/validation.js && node --check server/auth.js && node --check server/notifications.js && node --check server/panel.js && node --check assets/admin.js",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

@@ -71,7 +71,7 @@ $("#loginForm").addEventListener("submit", async event => {
     errorBox.textContent = friendlyAuthError(error.code);
   } finally {
     button.disabled = false;
-    button.textContent = "دخول لوحة الإدارة";
+    button.textContent = "تسجيل الدخول";
   }
 });
 
@@ -251,7 +251,7 @@ function switchView(view) {
     if (active) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
   });
-  $("#pageTitle").textContent = viewTitles[view] || "لوحة الإدارة";
+  $("#pageTitle").textContent = viewTitles[view] || "SamiDesk";
   $("#adminSidebar").classList.remove("open");
 }
 
